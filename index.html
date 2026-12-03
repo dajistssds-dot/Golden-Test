@@ -1,0 +1,70 @@
+<!doctype html>
+<html lang="fa" dir="rtl">
+<head>
+  <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="theme-color" content="#101010"><title>GOLDEN TEST</title>
+  <link rel="manifest" href="manifest.webmanifest"><link rel="stylesheet" href="style.css">
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+</head>
+<body>
+<header class="topbar"><a class="brand" href="#"><span class="brand-mark">G</span><span>GOLDEN <b>TEST</b><small>EXAM PLATFORM</small></span></a><div class="top-actions"><span id="connection" class="pill">حالت نمایشی</span><button id="logoutBtn" class="ghost hidden">خروج</button></div></header>
+<main id="app">
+<section id="welcome" class="welcome panel">
+  <div class="eyebrow">SMART EXAMINATION SYSTEM</div><h1>مسیر طلاییِ <em>موفقیت</em></h1>
+  <p>سامانه آزمون آنلاین، ارزیابی و تحلیل عملکرد</p>
+  <div class="welcome-actions"><button class="primary" data-view="login">ورود به حساب</button><button class="secondary" data-view="register">ساخت حساب دانش‌آموز</button></div>
+  <button class="text-btn" id="demoBtn">ورود به نسخه نمایشی بدون حساب</button>
+</section>
+<section id="auth" class="panel narrow hidden">
+  <button class="back text-btn" data-view="welcome">← بازگشت</button><h2 id="authTitle">ورود</h2>
+  <form id="authForm"><label>ایمیل<input id="email" type="email" required placeholder="name@example.com"></label><label>رمز عبور<input id="password" type="password" minlength="6" required placeholder="حداقل ۶ نویسه"></label><label id="nameWrap" class="hidden">نام و نام خانوادگی<input id="fullName" placeholder="نام شما"></label><button class="primary full" id="authSubmit">ورود</button></form>
+  <p class="muted small" id="authHint">برای ورود، اطلاعات حساب خود را وارد کنید.</p>
+</section>
+<section id="dashboard" class="hidden">
+  <div class="welcome-line"><div><div class="eyebrow">DASHBOARD</div><h1>سلام، <span id="userName">دانش‌آموز</span></h1><p class="muted">به فضای آزمون GOLDEN TEST خوش آمدی.</p></div><div class="avatar">GT</div></div>
+  <div class="stats"><article class="stat"><span>آزمون‌های منتشرشده</span><strong id="examCount">۰</strong></article><article class="stat"><span>آزمون‌های شرکت‌کرده</span><strong id="attemptCount">۰</strong></article><article class="stat"><span>میانگین درصد</span><strong id="averageScore">—</strong></article></div>
+  <div id="adminArea" class="hidden">
+    <div class="section-head"><div><div class="eyebrow">CONTROL CENTER</div><h2>مدیریت آزمون‌ها</h2></div><button class="primary" id="newExamBtn">＋ آزمون جدید</button></div>
+    <div id="examEditor" class="panel hidden">
+      <h3>ساخت آزمون</h3><form id="examForm" class="form-grid">
+        <label>عنوان آزمون<input id="examTitle" required placeholder="مثلاً آزمون جامع شماره ۱"></label>
+        <label>درس / دسته‌بندی<input id="examSubject" placeholder="زیست‌شناسی، جامع..."></label>
+        <label>مدت آزمون (دقیقه)<input id="examDuration" type="number" min="1" value="60" required></label>
+        <label>وضعیت<select id="examPublished"><option value="false">پیش‌نویس</option><option value="true">انتشار برای دانش‌آموزان</option></select></label>
+        <div class="form-actions"><button class="primary">ذخیره آزمون</button><button type="button" class="secondary" id="cancelExam">انصراف</button></div>
+      </form>
+    </div>
+    <div id="adminExams" class="exam-list"></div>
+  </div>
+  <div id="studentArea">
+    <div class="section-head"><div><div class="eyebrow">AVAILABLE EXAMS</div><h2>آزمون‌های در دسترس</h2></div></div><div id="studentExams" class="exam-list"></div>
+    <div class="section-head"><div><div class="eyebrow">MY PERFORMANCE</div><h2>کارنامه‌های من</h2></div></div><div id="myResults" class="results-list"></div>
+  </div>
+</section>
+<section id="questionEditor" class="panel hidden">
+  <button class="text-btn" id="backDashboard">← بازگشت به مدیریت</button><h2>مدیریت سؤالات <span id="editingExamName"></span></h2>
+  <form id="questionForm">
+    <label>متن سؤال / توضیح کوتاه<textarea id="questionText" rows="2" placeholder="در صورت نیاز توضیح سؤال را بنویسید"></textarea></label>
+    <label class="upload">تصویر سؤال یا گزینه‌ها<input id="questionImage" type="file" accept="image/*"><span>برای بارگذاری تصویر لمس کنید</span></label><img id="imagePreview" class="preview hidden">
+    <div class="options-grid" id="optionFields"></div>
+    <label>گزینه صحیح<select id="correctAnswer"><option value="0">گزینه ۱</option><option value="1">گزینه ۲</option><option value="2">گزینه ۳</option><option value="3">گزینه ۴</option></select></label>
+    <div class="form-actions"><button class="primary">افزودن سؤال</button><button type="button" class="secondary" id="clearQuestion">پاک‌کردن فرم</button></div>
+  </form><div class="section-head"><h3>سؤالات ثبت‌شده</h3><span class="muted" id="questionCount"></span></div><div id="questionList"></div>
+</section>
+<section id="testView" class="panel hidden">
+  <div class="test-head"><div><div class="eyebrow">EXAM IN PROGRESS</div><h2 id="testTitle"></h2></div><div class="timer" id="timer">۰۰:۰۰</div></div>
+  <div class="progress-track"><div id="progressBar"></div></div>
+  <div class="question-meta"><span id="questionPosition"></span><span class="muted">برای مرور، سؤال را علامت بزن</span></div>
+  <div id="testQuestion" class="test-question"></div><div id="testOptions" class="test-options"></div>
+  <div class="test-controls"><button class="secondary" id="prevQuestion">قبلی</button><button class="secondary" id="markQuestion">☆ علامت‌گذاری</button><button class="primary" id="nextQuestion">بعدی</button></div>
+  <div id="answerGrid" class="answer-grid"></div><button class="finish-btn" id="finishExam">ثبت نهایی پاسخ‌ها</button>
+</section>
+<section id="resultView" class="panel hidden">
+  <div class="eyebrow">EXAM REPORT</div><h2>کارنامه آزمون</h2><div class="score-hero"><strong id="finalPercent">۰٪</strong><span>درصد کل</span></div>
+  <div class="stats"><article class="stat"><span>درست</span><strong id="correctCount">۰</strong></article><article class="stat"><span>غلط</span><strong id="wrongCount">۰</strong></article><article class="stat"><span>نزده</span><strong id="blankCount">۰</strong></article></div>
+  <p class="muted" id="resultMessage"></p><button class="primary" id="resultHome">بازگشت به داشبورد</button>
+</section>
+</main>
+<footer>GOLDEN TEST <span>نسخه آغازین · طراحی اختصاصی</span></footer>
+<script src="app.js"></script>
+</body></html>
